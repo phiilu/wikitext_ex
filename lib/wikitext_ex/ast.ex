@@ -203,7 +203,10 @@ defmodule WikitextEx.AST do
 
   A name that is no template's title is as written: a parser function
   written with `#`, a substitution (`subst:`), a page named with a leading
-  colon, and a name a template or an argument is part of.
+  colon, a name a template or an argument is part of, and a name no title can
+  be: an empty one, or one with a control character, with `<`, `>`, `[`, `]`,
+  `{`, `}` or `|` written as a character reference, or with a character
+  reference that is no character's.
 
   What a wiki sets for itself is not read. Its namespaces, magic words and
   functions are its own, so `{{PAGENAME}}`, `{{lc:Example}}` and

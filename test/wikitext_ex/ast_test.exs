@@ -78,7 +78,7 @@ defmodule WikitextEx.ASTTest do
   end
 
   describe "template_name/2" do
-    test "is the name with underscores as spaces and its first letter upper-cased" do
+    test "is the name with underscores as spaces and its first letter a capital" do
       [template] = WikitextEx.parse!("{{ infobox_mountain |name=Großglockner}}")
 
       assert AST.template_name(template) == "Infobox mountain"
@@ -106,7 +106,7 @@ defmodule WikitextEx.ASTTest do
       assert AST.template_name(template) == "Infobox mountain"
     end
 
-    test "upper-cases a first letter outside ASCII" do
+    test "has a capital for a first letter outside ASCII" do
       [template] = WikitextEx.parse!("{{österreich}}")
 
       assert AST.template_name(template) == "Österreich"
@@ -130,13 +130,22 @@ defmodule WikitextEx.ASTTest do
       assert names == ["Convert to", "Convert to"]
     end
 
-    test "has a character reference as its character" do
+    test "reads one of safesubst: and subst:, the next being the name's" do
       names =
-        "{{convert&#32;to}}{{AT&amp;T}}"
+        "{{safesubst:subst:convert}}{{safesubst:safesubst:convert}}{{&#115;ubst:convert}}"
         |> WikitextEx.parse!()
         |> Enum.map(&AST.template_name/1)
 
-      assert names == ["Convert to", "AT&T"]
+      assert names == ["Subst:convert", "Safesubst:convert", "Subst:convert"]
+    end
+
+    test "has a character reference as its character" do
+      names =
+        "{{convert&#32;to}}{{AT&amp;T}}{{convert&#X5F;to}}{{http://a&amp;b}}"
+        |> WikitextEx.parse!()
+        |> Enum.map(&AST.template_name/1)
+
+      assert names == ["Convert to", "AT&T", "Convert to", "Http://a&b"]
     end
 
     test "leaves a direction mark out" do
@@ -170,6 +179,47 @@ defmodule WikitextEx.ASTTest do
                ":main_page",
                "{{{1}}}_box"
              ]
+    end
+
+    test "is as written when it leaves no title" do
+      written = ["_#metric", "Template:#metric", "safesubst:", "\u200E", "&#35;if:a"]
+
+      assert names(written) == written
+    end
+
+    test "is as written with a character no title holds" do
+      written = [
+        "a\tb",
+        "a&#124;b",
+        "&#123;a",
+        "a&#125;",
+        "a&#91;b",
+        "a&#93;b",
+        "&lt;a",
+        "a&gt;",
+        "a&#9;b",
+        "a&#x1F;b",
+        "a\u007Fb"
+      ]
+
+      assert names(written) == written
+    end
+
+    test "is as written with a character reference that is no character's" do
+      written = ["&#0;a", "&#x110000;a", "&#xD800;a", "a&bogus;"]
+
+      assert names(written) == written
+    end
+
+    test "is as written for a leading colon written as a character reference" do
+      assert names(["&#58;main_page"]) == ["&#58;main_page"]
+    end
+
+    defp names(written) do
+      written
+      |> Enum.map_join(&"{{#{&1}}}")
+      |> WikitextEx.parse!()
+      |> Enum.map(&AST.template_name/1)
     end
   end
 

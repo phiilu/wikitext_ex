@@ -77,7 +77,7 @@ WikitextEx.AST.text(nodes)
 
 A template is in the tree as it is written. `template_name/2`, `params/1` and
 `param/2` read it as MediaWiki does: underscores in a name are spaces and its
-first letter is upper-cased, the last of two values for a parameter is used,
+first letter is in title case, the last of two values for a parameter is used,
 and a named value has no spaces or line breaks at its ends.
 
 ```elixir

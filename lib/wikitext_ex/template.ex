@@ -6,6 +6,7 @@ defmodule WikitextEx.Template do
   import WikitextEx.Text, only: [trim_leading: 1, trim_trailing: 1]
 
   alias WikitextEx.AST
+  alias WikitextEx.Entities
 
   # A title's spaces are its own, and not the tree's whitespace
   # (`WikitextEx.Text`): the underscore is one, and a line break is none.
@@ -16,6 +17,10 @@ defmodule WikitextEx.Template do
   # The marks that set a text's direction, which a title leaves out.
   defguardp direction_mark?(char) when char in [0x200E, 0x200F] or char in 0x202A..0x202E
 
+  # The characters MediaWiki keeps out of titles, U+FFFD among them.
+  defguardp illegal?(char)
+            when char < 0x20 or char in [?<, ?>, ?[, ?], ?{, ?}, ?|, 0x7F, 0xFFFD]
+
   # MediaWiki strips these from a named parameter: fewer than are whitespace to
   # the tree, and a no-break space is not among them.
   defguardp stripped?(byte) when byte in [?\s, ?\t, ?\n, ?\r, ?\v, 0]
@@ -23,14 +28,15 @@ defmodule WikitextEx.Template do
   @doc "The title of the template the written `name` names, or `name` when it names none."
   @spec name(String.t(), keyword()) :: String.t()
   def name(name, opts) do
-    written =
-      name
-      |> without_comments()
-      |> transcluded()
-
-    if title?(written),
-      do: title(written, Keyword.get(opts, :capital_links, true)),
-      else: name
+    with {:ok, transcluded} <-
+           name
+           |> without_comments()
+           |> transcluded(),
+         {:ok, title} <- title(transcluded) do
+      capitalized(title, Keyword.get(opts, :capital_links, true))
+    else
+      :error -> name
+    end
   end
 
   @doc "The values of `params` by name: the last for a name, a named one stripped."
@@ -49,24 +55,25 @@ defmodule WikitextEx.Template do
 
   defp comments_removed(text), do: Regex.replace(~r/<!--.*?-->/s, text, "")
 
-  # `safesubst:` before a name transcludes the template it names.
-  defp transcluded(<<prefix::binary-size(10), template::binary>> = name) do
-    if String.downcase(prefix) == "safesubst:", do: template, else: name
+  # Of `safesubst:` and `subst:` the first is read: `safesubst:` transcludes
+  # the template named after it, and `subst:` names none.
+  defp transcluded(name) do
+    name
+    |> String.split(":", parts: 2)
+    |> unsubstituted(name)
   end
 
-  defp transcluded(name), do: name
+  defp unsubstituted([word, template], name) do
+    case String.downcase(word) do
+      "safesubst" -> {:ok, template}
+      "subst" -> :error
+      _namespace -> {:ok, name}
+    end
+  end
 
-  # A parser function, a substitution, a page named with a leading colon and a
-  # name a template or an argument is part of are no template's title.
-  defp title?(<<first, _rest::binary>>) when first in [?#, ?:], do: false
-  defp title?(name), do: not (String.contains?(name, "{") or substitution?(name))
+  defp unsubstituted([_name], name), do: {:ok, name}
 
-  defp substitution?(<<prefix::binary-size(6), _template::binary>>),
-    do: String.downcase(prefix) == "subst:"
-
-  defp substitution?(_name), do: false
-
-  defp title(name, capital_links?) do
+  defp title(name) do
     title =
       name
       |> decoded()
@@ -75,28 +82,67 @@ defmodule WikitextEx.Template do
       |> Enum.join(" ")
       |> without_template_namespace()
 
-    if capital_links?, do: capitalize_first(title), else: title
+    if title?(title), do: {:ok, title}, else: :error
   end
 
-  # A character reference in a name stands for its character, which the tree
-  # of the name has.
+  # A title is no wikitext: a character reference anywhere in it is its
+  # character, and one that is no character's is U+FFFD, which no title
+  # holds.
   defp decoded(name) do
     if String.contains?(name, "&"),
       do:
-        name
-        |> WikitextEx.parse!(skip_style_tags: true)
-        |> Enum.map_join(&written/1),
+        Regex.replace(
+          ~r/&(?:#([0-9]+)|#[xX]([0-9A-Fa-f]+)|([A-Za-z0-9]+));/,
+          name,
+          &character/4
+        ),
       else: name
   end
 
-  defp written({:entity, %{char: char}, _children}), do: char
-  defp written(node), do: WikitextEx.to_wikitext([node])
+  defp character(_reference, decimal, "", ""),
+    do:
+      decimal
+      |> String.to_integer()
+      |> character()
+
+  defp character(_reference, "", hexadecimal, ""),
+    do:
+      hexadecimal
+      |> String.to_integer(16)
+      |> character()
+
+  defp character(reference, "", "", name) do
+    case Entities.codepoint(name) do
+      nil -> reference
+      codepoint -> <<codepoint::utf8>>
+    end
+  end
+
+  defp character(codepoint) when codepoint in 0..0xD7FF or codepoint in 0xE000..0x10FFFF,
+    do: <<codepoint::utf8>>
+
+  defp character(_codepoint), do: "\uFFFD"
 
   defp without_fragment(name) do
     name
     |> String.split("#", parts: 2)
     |> hd()
   end
+
+  # No title is empty, starts with a colon, or holds a character MediaWiki
+  # keeps out of titles or what reads as a character reference. A parser
+  # function written with `#` has no title before its fragment, and a name a
+  # template or an argument is part of holds their braces.
+  defp title?(""), do: false
+  defp title?(":" <> _page), do: false
+  defp title?(title), do: legal?(title) and not reference?(title)
+
+  defp reference?(title),
+    do: String.contains?(title, "&") and title =~ ~r/&[A-Za-z0-9\x{80}-\x{10FFFF}]+;/u
+
+  defp legal?(<<char::utf8, _rest::binary>>) when illegal?(char), do: false
+  defp legal?(<<_char::utf8, rest::binary>>), do: legal?(rest)
+  defp legal?(<<>>), do: true
 
   # What a title's spaces separate: a run of them is one space, and its ends
   # have none.
@@ -126,12 +172,12 @@ defmodule WikitextEx.Template do
       else: title
   end
 
+  defp capitalized(title, false), do: title
+
   # The first letter alone: `String.capitalize/1` lower-cases what follows it.
-  defp capitalize_first(title) do
-    case String.next_codepoint(title) do
-      {letter, rest} -> String.capitalize(letter) <> rest
-      nil -> title
-    end
+  defp capitalized(title, true) do
+    {letter, rest} = String.next_codepoint(title)
+    String.capitalize(letter) <> rest
   end
 
   defp param({:param, %{name: name, name_padding: {lead, trail}, named: true}, value}),
