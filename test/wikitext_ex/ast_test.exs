@@ -126,13 +126,13 @@ defmodule WikitextEx.ASTTest do
 
     test "is as written for a name that is no template's title" do
       names =
-        "{{#if: a_b | c}}{{subst:convert_to}}{{safesubst:convert_to}}{{:main_page}}{{ {{{1}}}_box }}"
+        "{{#if: a_b | c}}{{Subst:convert_to}}{{safesubst:convert_to}}{{:main_page}}{{ {{{1}}}_box }}"
         |> WikitextEx.parse!()
         |> Enum.map(&AST.template_name/1)
 
       assert names == [
                "#if: a_b",
-               "subst:convert_to",
+               "Subst:convert_to",
                "safesubst:convert_to",
                ":main_page",
                "{{{1}}}_box"
@@ -148,7 +148,7 @@ defmodule WikitextEx.ASTTest do
     end
 
     test "have a named value without the whitespace at its ends, and an unnamed one with it" do
-      [template] = WikitextEx.parse!("{{convert| 3798 |2= m |abbr = on\n}}")
+      [template] = WikitextEx.parse!("{{convert| 3798 |2= m |abbr = on \n}}")
 
       assert AST.params(template) == %{"1" => [" 3798 "], "2" => ["m"], "abbr" => ["on"]}
     end
