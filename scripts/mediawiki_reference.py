@@ -21,8 +21,8 @@ back, and null when it gives back `{{{1}}}`, the call having no first
 parameter.
 
 The wiki is one that capitalizes a title's first letter, which a wiki can be
-set not to. It is asked three times, a second apart. REFERENCE_USER_AGENT is
-the User-Agent it is asked with.
+set not to. It is asked three times, a second apart, with the library's name,
+version and URL as the User-Agent, or with REFERENCE_USER_AGENT.
 """
 
 import json
@@ -34,10 +34,20 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-USER_AGENT = os.environ.get("REFERENCE_USER_AGENT", "wikitext_ex reference task")
 TEMPLATE_NAMESPACE = "10"
 ABSENT = "{{{1}}}"
 GIVEN = "given back"
+
+
+def user_agent():
+    """The library, its version and its URL, as mix.exs has them."""
+    mix = Path(__file__).parent.parent.joinpath("mix.exs").read_text(encoding="utf8")
+    version = re.search(r'@version "(.+)"', mix)[1]
+    source = re.search(r'@source_url "(.+)"', mix)[1]
+    return f"wikitext_ex/{version} ({source}) Python-urllib/{urllib.request.__version__}"
+
+
+USER_AGENT = os.environ.get("REFERENCE_USER_AGENT") or user_agent()
 
 
 def ask(api, **params):
