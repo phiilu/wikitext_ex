@@ -39,7 +39,8 @@ defmodule WikitextEx.AST do
   Children are as written, whitespace included: the title of `== History ==`
   is `[" History "]`. A template parameter written without a name is named by
   its position among those without one, from `"1"`; `named` tells it from one
-  written as `1=`. A list item holds the rest of its line, up to its newline;
+  written as `1=`. `template_name/2`, `params/1` and `param/2` read a template
+  as MediaWiki does. A list item holds the rest of its line, up to its newline;
   a list nested two deep has the marker `"**"`.
 
   Attributes are maps with `:name` and `:value` (`nil` for an attribute
@@ -56,6 +57,8 @@ defmodule WikitextEx.AST do
   Tags whose contents are not wikitext, such as `<nowiki>`, `<pre>` and
   `<math>`, hold their contents as text.
   """
+
+  alias WikitextEx.Template
 
   @typedoc "A node: text, or `{type, meta, children}`."
   @type t() :: String.t() | {atom(), map(), [t()]}
@@ -182,6 +185,79 @@ defmodule WikitextEx.AST do
   end
 
   def attributes(_node), do: %{}
+
+  @doc """
+  A template's name as MediaWiki matches it to a page:
+
+    * comments, `safesubst:`, a fragment (`#…`) and direction marks are left
+      out, and a character reference is its character
+    * a run of spaces and underscores is one space, a no-break space among
+      the spaces
+    * the `Template:` namespace is left out
+    * the first letter is in title case, which is several characters for
+      some: `ß` is `Ss`
+
+      iex> [template] = WikitextEx.parse!("{{ infobox_mountain |name=Großglockner}}")
+      iex> WikitextEx.AST.template_name(template)
+      "Infobox mountain"
+
+  A name that is no template's title is as written: a parser function
+  written with `#`, a substitution (`subst:`), a page named with a leading
+  colon, a name a template or an argument is part of, and a name no title can
+  be: an empty one, or one with a control character, with `<`, `>`, `[`, `]`,
+  `{`, `}` or `|` written as a character reference, or with a character
+  reference that is no character's.
+
+  What a wiki sets for itself is not read. Its namespaces, magic words and
+  functions are its own, so `{{PAGENAME}}`, `{{lc:Example}}` and
+  `{{User:Example}}` are read as titles too, and a first letter it keeps with
+  `$wgOverrideUcfirstCharacters` is in title case here.
+
+  ## Options
+
+    * `:capital_links` - when `false`, the first letter stays as written, for
+      a wiki that sets `$wgCapitalLinks` to `false`. Defaults to `true`.
+
+  """
+  @spec template_name(t(), keyword()) :: String.t()
+  def template_name({:template, %{name: name}, _params}, opts \\ []),
+    do: Template.name(name, opts)
+
+  @doc """
+  A template's parameters as MediaWiki reads them, each value as nodes by its
+  name: an unnamed parameter by its position, the last of two values for one
+  parameter, and a named parameter without the spaces, tabs and line breaks
+  at the ends of its name and its value, and without a comment in its name.
+
+      iex> [template] = WikitextEx.parse!("{{convert| 3798 |m|abbr = on |2=ft}}")
+      iex> WikitextEx.AST.params(template)
+      %{"1" => [" 3798 "], "2" => ["ft"], "abbr" => ["on"]}
+
+  A comment does not hide what is stripped: the value of
+  `photo = <!-- file name -->` is the comment alone.
+  """
+  @spec params(t()) :: %{String.t() => [t()]}
+  def params({:template, _meta, params}), do: Template.params(params)
+
+  @doc """
+  The value of a template's parameter `name` as `params/1` has it, or `nil`
+  when the template has no such parameter.
+
+      iex> [template] = WikitextEx.parse!("{{convert|3798|m|abbr = on }}")
+      iex> WikitextEx.AST.param(template, "abbr")
+      ["on"]
+      iex> WikitextEx.AST.param(template, "3")
+      nil
+
+  Each call reads every parameter of the template, so several parameters of
+  one template are read faster from one `params/1`.
+  """
+  @spec param(t(), String.t()) :: [t()] | nil
+  def param({:template, _meta, _params} = template, name) when is_binary(name) do
+    template
+    |> params()
+    |> Map.get(name)
+  end
 
   defp text_iodata(nodes) when is_list(nodes), do: Enum.map(nodes, &text_iodata/1)
   defp text_iodata(text) when is_binary(text), do: text
