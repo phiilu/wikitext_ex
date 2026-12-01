@@ -187,21 +187,28 @@ defmodule WikitextEx.AST do
   def attributes(_node), do: %{}
 
   @doc """
-  A template's name as MediaWiki matches it to a page: comments are left out,
-  a run of spaces and underscores is one space, the `Template:` namespace is
-  left out, and the first letter is upper-cased.
+  A template's name as MediaWiki matches it to a page:
+
+    * comments, `safesubst:`, a fragment (`#…`) and direction marks are left
+      out, and a character reference is its character
+    * a run of spaces and underscores is one space, a no-break space among
+      the spaces
+    * the `Template:` namespace is left out
+    * the first letter is in title case, which is several characters for
+      some: `ß` is `Ss`
 
       iex> [template] = WikitextEx.parse!("{{ infobox_mountain |name=Großglockner}}")
       iex> WikitextEx.AST.template_name(template)
       "Infobox mountain"
 
-  A no-break space is a space here, and a first letter whose upper case is
-  several characters, such as `ß`, stays. A name that is no template's title
-  is as written: a parser function written with `#`, a substitution
-  (`subst:`), a page named with a leading colon, and a name a template or an
-  argument is part of. A wiki's namespaces, magic words and functions are its
-  own, so `{{PAGENAME}}`, `{{lc:Example}}` and `{{User:Example}}` are read as
-  titles too.
+  A name that is no template's title is as written: a parser function
+  written with `#`, a substitution (`subst:`), a page named with a leading
+  colon, and a name a template or an argument is part of.
+
+  What a wiki sets for itself is not read. Its namespaces, magic words and
+  functions are its own, so `{{PAGENAME}}`, `{{lc:Example}}` and
+  `{{User:Example}}` are read as titles too, and a first letter it keeps with
+  `$wgOverrideUcfirstCharacters` is in title case here.
 
   ## Options
 
@@ -217,7 +224,7 @@ defmodule WikitextEx.AST do
   A template's parameters as MediaWiki reads them, each value as nodes by its
   name: an unnamed parameter by its position, the last of two values for one
   parameter, and a named parameter without the spaces, tabs and line breaks
-  at the ends of its name and its value.
+  at the ends of its name and its value, and without a comment in its name.
 
       iex> [template] = WikitextEx.parse!("{{convert| 3798 |m|abbr = on |2=ft}}")
       iex> WikitextEx.AST.params(template)

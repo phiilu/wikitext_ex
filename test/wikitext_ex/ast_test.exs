@@ -112,10 +112,43 @@ defmodule WikitextEx.ASTTest do
       assert AST.template_name(template) == "Österreich"
     end
 
-    test "keeps a first letter whose upper case is several characters" do
-      [template] = WikitextEx.parse!("{{ßeta}}")
+    test "has its first letter in title case, which is several characters for some" do
+      names =
+        "{{ǆungla}}{{ﬁsh}}{{ßeta}}"
+        |> WikitextEx.parse!()
+        |> Enum.map(&AST.template_name/1)
 
-      assert AST.template_name(template) == "ßeta"
+      assert names == ["ǅungla", "Fish", "Sseta"]
+    end
+
+    test "is the name of the template that safesubst: transcludes" do
+      names =
+        "{{safesubst:convert_to|3798|m}}{{SAFESUBST: convert_to|3798|m}}"
+        |> WikitextEx.parse!()
+        |> Enum.map(&AST.template_name/1)
+
+      assert names == ["Convert to", "Convert to"]
+    end
+
+    test "has a character reference as its character" do
+      names =
+        "{{convert&#32;to}}{{AT&amp;T}}"
+        |> WikitextEx.parse!()
+        |> Enum.map(&AST.template_name/1)
+
+      assert names == ["Convert to", "AT&T"]
+    end
+
+    test "leaves a direction mark out" do
+      [template] = WikitextEx.parse!("{{convert to\u200E|3798|m}}")
+
+      assert AST.template_name(template) == "Convert to"
+    end
+
+    test "leaves a fragment out" do
+      [template] = WikitextEx.parse!("{{convert_to#metric|3798|m}}")
+
+      assert AST.template_name(template) == "Convert to"
     end
 
     test "keeps the first letter for a wiki without capital links" do
@@ -126,14 +159,14 @@ defmodule WikitextEx.ASTTest do
 
     test "is as written for a name that is no template's title" do
       names =
-        "{{#if: a_b | c}}{{Subst:convert_to}}{{safesubst:convert_to}}{{:main_page}}{{ {{{1}}}_box }}"
+        "{{#if: a_b | c}}{{Subst:convert_to}}{{safesubst:#if: a_b | c}}{{:main_page}}{{ {{{1}}}_box }}"
         |> WikitextEx.parse!()
         |> Enum.map(&AST.template_name/1)
 
       assert names == [
                "#if: a_b",
                "Subst:convert_to",
-               "safesubst:convert_to",
+               "safesubst:#if: a_b",
                ":main_page",
                "{{{1}}}_box"
              ]
@@ -189,6 +222,12 @@ defmodule WikitextEx.ASTTest do
                  {:comment, %{content: " no prefix "}, []}
                ]
              }
+    end
+
+    test "leave a comment in a parameter's name out" do
+      [template] = WikitextEx.parse!("{{convert|3798|m| abbr <!-- short form --> = on}}")
+
+      assert AST.params(template) == %{"1" => ["3798"], "2" => ["m"], "abbr" => ["on"]}
     end
 
     test "have no nodes for a named value that is empty or whitespace" do
