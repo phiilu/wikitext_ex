@@ -42,6 +42,14 @@ cp "$source/mwparserfromhell-$version/LICENSE" test/fixtures/mwparserfromhell/LI
 description = "Regenerate the edge cases' reference trees"
 run = "uv run scripts/mwph_reference.py files test/fixtures/edge_cases test/fixtures/edge_cases.json"
 
+[tasks."reference:mediawiki"]
+description = "Ask a MediaWiki what it makes of the template cases, and record its answers"
+usage = '''
+arg "<api>" help="The wiki's api.php, as https://wiki.example.org/w/api.php"
+arg "<echo>" help="A template of the wiki that gives back its first parameter and nothing else"
+'''
+run = 'uv run scripts/mediawiki_reference.py "$usage_api" "$usage_echo" test/fixtures/template_cases test/fixtures/template_cases.json'
+
 [tasks.corpus]
 description = "Test a directory of .wikitext pages against the reference"
 usage = 'arg "<pages>" help="A directory of .wikitext files"'

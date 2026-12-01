@@ -141,6 +141,10 @@ source-level wikitext parser. The test suite checks the trees of its 573 test
 inputs against its output, plus every input written back. Differential fuzzing
 against it, over tens of thousands of generated inputs, finds no differences.
 
+Wikitext has no specification, so `template_name/2`, `params/1` and `param/2`
+are checked against MediaWiki itself: the template calls in
+`test/fixtures/template_cases`, and what a MediaWiki made of each.
+
 ## Development
 
 [mise](https://mise.jdx.dev) installs the toolchain CI uses: Elixir, OTP,
@@ -164,6 +168,8 @@ mise tasks            # the reference, corpus and fuzz tasks
 
 The reference trees come from mwparserfromhell, at the version
 `scripts/mwph_reference.py` pins, and CI regenerates them on every change.
+What a MediaWiki makes of the template cases is recorded by hand, with
+`mise run reference:mediawiki`.
 
 ## License
 

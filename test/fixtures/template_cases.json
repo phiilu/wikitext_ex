@@ -1,0 +1,392 @@
+{
+  "mediawiki": "MediaWiki 1.48.0-wmf.6",
+  "names": [
+    {
+      "name": "character_reference_decimal.wikitext",
+      "input": "{{nonexistent&#32;example}}",
+      "title": "Nonexistent example"
+    },
+    {
+      "name": "character_reference_for_closing_brace.wikitext",
+      "input": "{{nonexistent example&#125;}}",
+      "title": null
+    },
+    {
+      "name": "character_reference_for_closing_bracket.wikitext",
+      "input": "{{nonexistent&#93;example}}",
+      "title": null
+    },
+    {
+      "name": "character_reference_for_delete.wikitext",
+      "input": "{{nonexistent&#127;example}}",
+      "title": null
+    },
+    {
+      "name": "character_reference_for_greater_than.wikitext",
+      "input": "{{nonexistent example&gt;}}",
+      "title": null
+    },
+    {
+      "name": "character_reference_for_last_code_point.wikitext",
+      "input": "{{nonexistent example&#x10FFFF;}}",
+      "title": "Nonexistent example\udbff\udfff"
+    },
+    {
+      "name": "character_reference_for_less_than.wikitext",
+      "input": "{{&lt;nonexistent example}}",
+      "title": null
+    },
+    {
+      "name": "character_reference_for_no_character.wikitext",
+      "input": "{{&#0;nonexistent example}}",
+      "title": null
+    },
+    {
+      "name": "character_reference_for_opening_brace.wikitext",
+      "input": "{{&#123;nonexistent example}}",
+      "title": null
+    },
+    {
+      "name": "character_reference_for_opening_bracket.wikitext",
+      "input": "{{nonexistent&#91;example}}",
+      "title": null
+    },
+    {
+      "name": "character_reference_for_pipe.wikitext",
+      "input": "{{nonexistent&#124;example}}",
+      "title": null
+    },
+    {
+      "name": "character_reference_for_surrogate.wikitext",
+      "input": "{{&#xD800;nonexistent example}}",
+      "title": null
+    },
+    {
+      "name": "character_reference_for_tab.wikitext",
+      "input": "{{nonexistent&#9;example}}",
+      "title": null
+    },
+    {
+      "name": "character_reference_hexadecimal.wikitext",
+      "input": "{{nonexistent&#X5F;example}}",
+      "title": "Nonexistent example"
+    },
+    {
+      "name": "character_reference_named.wikitext",
+      "input": "{{nonexistent &amp; example}}",
+      "title": "Nonexistent & example"
+    },
+    {
+      "name": "character_reference_past_unicode.wikitext",
+      "input": "{{&#x110000;nonexistent example}}",
+      "title": null
+    },
+    {
+      "name": "character_reference_then_fragment.wikitext",
+      "input": "{{nonexistent example&#35;section}}",
+      "title": "Nonexistent example"
+    },
+    {
+      "name": "character_reference_unknown_name.wikitext",
+      "input": "{{nonexistent example&bogus;}}",
+      "title": null
+    },
+    {
+      "name": "character_reference_without_semicolon.wikitext",
+      "input": "{{nonexistent&#32example}}",
+      "title": "Nonexistent&"
+    },
+    {
+      "name": "comment.wikitext",
+      "input": "{{nonexistent example<!-- a comment -->}}",
+      "title": "Nonexistent example"
+    },
+    {
+      "name": "comment_before_line_break.wikitext",
+      "input": "{{nonexistent example<!-- a comment -->\n}}",
+      "title": "Nonexistent example"
+    },
+    {
+      "name": "direction_mark.wikitext",
+      "input": "{{nonexistent example\u200e}}",
+      "title": "Nonexistent example"
+    },
+    {
+      "name": "direction_mark_alone.wikitext",
+      "input": "{{\u200e}}",
+      "title": null
+    },
+    {
+      "name": "direction_mark_as_character_reference.wikitext",
+      "input": "{{nonexistent&#x200E; example}}",
+      "title": "Nonexistent example"
+    },
+    {
+      "name": "first_letter_capital.wikitext",
+      "input": "{{nonexistent example}}",
+      "title": "Nonexistent example"
+    },
+    {
+      "name": "fragment.wikitext",
+      "input": "{{nonexistent example#section}}",
+      "title": "Nonexistent example"
+    },
+    {
+      "name": "fragment_alone.wikitext",
+      "input": "{{_#section}}",
+      "title": null
+    },
+    {
+      "name": "ideographic_space.wikitext",
+      "input": "{{nonexistent\u3000example}}",
+      "title": "Nonexistent example"
+    },
+    {
+      "name": "leading_colon.wikitext",
+      "input": "{{:nonexistent example}}",
+      "title": null
+    },
+    {
+      "name": "leading_colon_as_character_reference.wikitext",
+      "input": "{{&#58;nonexistent example}}",
+      "title": null
+    },
+    {
+      "name": "line_break_at_the_ends.wikitext",
+      "input": "{{\nnonexistent example\n}}",
+      "title": "Nonexistent example"
+    },
+    {
+      "name": "line_break_before_comment.wikitext",
+      "input": "{{nonexistent example\n<!-- a comment -->}}",
+      "title": "Nonexistent example"
+    },
+    {
+      "name": "no_break_space.wikitext",
+      "input": "{{nonexistent\u00a0example}}",
+      "title": "Nonexistent example"
+    },
+    {
+      "name": "run_of_spaces_and_underscores.wikitext",
+      "input": "{{nonexistent _ __example}}",
+      "title": "Nonexistent example"
+    },
+    {
+      "name": "safesubst.wikitext",
+      "input": "{{safesubst:nonexistent example}}",
+      "title": "Nonexistent example"
+    },
+    {
+      "name": "safesubst_alone.wikitext",
+      "input": "{{safesubst:}}",
+      "title": null
+    },
+    {
+      "name": "safesubst_then_subst.wikitext",
+      "input": "{{safesubst:subst:nonexistent example}}",
+      "title": "Subst:nonexistent example"
+    },
+    {
+      "name": "safesubst_upper_case_spaced.wikitext",
+      "input": "{{SAFESUBST: nonexistent example}}",
+      "title": "Nonexistent example"
+    },
+    {
+      "name": "second_letter_as_written.wikitext",
+      "input": "{{NONEXISTENT example}}",
+      "title": "NONEXISTENT example"
+    },
+    {
+      "name": "space_at_the_ends.wikitext",
+      "input": "{{ nonexistent example }}",
+      "title": "Nonexistent example"
+    },
+    {
+      "name": "subst.wikitext",
+      "input": "{{subst:nonexistent example}}",
+      "title": null
+    },
+    {
+      "name": "subst_as_character_reference.wikitext",
+      "input": "{{&#115;ubst:nonexistent example}}",
+      "title": "Subst:nonexistent example"
+    },
+    {
+      "name": "subst_upper_case.wikitext",
+      "input": "{{SUBST:nonexistent example}}",
+      "title": null
+    },
+    {
+      "name": "tab.wikitext",
+      "input": "{{nonexistent\texample}}",
+      "title": null
+    },
+    {
+      "name": "template_namespace.wikitext",
+      "input": "{{Template:nonexistent example}}",
+      "title": "Nonexistent example"
+    },
+    {
+      "name": "template_namespace_lower_case_spaced.wikitext",
+      "input": "{{template : nonexistent example}}",
+      "title": "Nonexistent example"
+    },
+    {
+      "name": "title_case_digraph.wikitext",
+      "input": "{{\u01c6 nonexistent example}}",
+      "title": "\u01c5 nonexistent example"
+    },
+    {
+      "name": "title_case_ligature.wikitext",
+      "input": "{{\ufb01 nonexistent example}}",
+      "title": "Fi nonexistent example"
+    },
+    {
+      "name": "underscores_as_spaces.wikitext",
+      "input": "{{nonexistent_example}}",
+      "title": "Nonexistent example"
+    },
+    {
+      "name": "unknown_function.wikitext",
+      "input": "{{#nonexistent example:a}}",
+      "title": null
+    }
+  ],
+  "parameters": [
+    {
+      "name": "absent.wikitext",
+      "input": "{{echo|key=a}}",
+      "value": null
+    },
+    {
+      "name": "comment_after_value.wikitext",
+      "input": "{{echo|1= a <!-- a comment --> }}",
+      "value": "a"
+    },
+    {
+      "name": "comment_before_value.wikitext",
+      "input": "{{echo|1= <!-- a comment --> a }}",
+      "value": "a"
+    },
+    {
+      "name": "comment_in_name.wikitext",
+      "input": "{{echo|<!-- a comment -->1=a}}",
+      "value": "a"
+    },
+    {
+      "name": "comment_in_unnamed.wikitext",
+      "input": "{{echo| a <!-- a comment --> }}",
+      "value": " a  "
+    },
+    {
+      "name": "comments_around_name.wikitext",
+      "input": "{{echo| <!-- a --> 1 <!-- b --> =a}}",
+      "value": "a"
+    },
+    {
+      "name": "equals_sign_in_named.wikitext",
+      "input": "{{echo|1= a = b }}",
+      "value": "a = b"
+    },
+    {
+      "name": "link_holding_a_comment.wikitext",
+      "input": "{{echo|1= [[a<!-- a comment -->]] }}",
+      "value": "[[a]]"
+    },
+    {
+      "name": "name_as_character_reference.wikitext",
+      "input": "{{echo|&#49;=a}}",
+      "value": null
+    },
+    {
+      "name": "name_with_line_breaks.wikitext",
+      "input": "{{echo|\n1\n=a}}",
+      "value": "a"
+    },
+    {
+      "name": "name_with_no_break_space.wikitext",
+      "input": "{{echo|\u00a01=a}}",
+      "value": null
+    },
+    {
+      "name": "name_with_spaces.wikitext",
+      "input": "{{echo| 1 =a}}",
+      "value": "a"
+    },
+    {
+      "name": "named_after_unnamed.wikitext",
+      "input": "{{echo|a|1=b}}",
+      "value": "b"
+    },
+    {
+      "name": "named_empty.wikitext",
+      "input": "{{echo|1=}}",
+      "value": ""
+    },
+    {
+      "name": "named_starting_a_list.wikitext",
+      "input": "{{echo|1=*a}}",
+      "value": "*a"
+    },
+    {
+      "name": "named_twice.wikitext",
+      "input": "{{echo|1=a|1=b}}",
+      "value": "b"
+    },
+    {
+      "name": "named_whitespace_alone.wikitext",
+      "input": "{{echo|1= \n }}",
+      "value": ""
+    },
+    {
+      "name": "named_with_ideographic_spaces.wikitext",
+      "input": "{{echo|1=\u3000a\u3000}}",
+      "value": "\u3000a\u3000"
+    },
+    {
+      "name": "named_with_no_break_spaces.wikitext",
+      "input": "{{echo|1=\u00a0a\u00a0}}",
+      "value": "\u00a0a\u00a0"
+    },
+    {
+      "name": "named_without_line_breaks.wikitext",
+      "input": "{{echo|1=\na\n}}",
+      "value": "a"
+    },
+    {
+      "name": "named_without_spaces.wikitext",
+      "input": "{{echo|1= a }}",
+      "value": "a"
+    },
+    {
+      "name": "named_without_tabs.wikitext",
+      "input": "{{echo|1=\ta\t}}",
+      "value": "a"
+    },
+    {
+      "name": "second_unnamed.wikitext",
+      "input": "{{echo|a|b}}",
+      "value": "a"
+    },
+    {
+      "name": "unnamed_after_named.wikitext",
+      "input": "{{echo|1=b|a}}",
+      "value": "a"
+    },
+    {
+      "name": "unnamed_as_written.wikitext",
+      "input": "{{echo| a }}",
+      "value": " a "
+    },
+    {
+      "name": "unnamed_counted_apart.wikitext",
+      "input": "{{echo|key=a|b}}",
+      "value": "b"
+    },
+    {
+      "name": "unnamed_empty.wikitext",
+      "input": "{{echo|}}",
+      "value": ""
+    }
+  ]
+}
