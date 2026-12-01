@@ -75,6 +75,24 @@ WikitextEx.AST.text(nodes)
 
 `Macro.prewalk/3` and the like work on the tree as well.
 
+A template is in the tree as it is written. `template_name/2`, `params/1` and
+`param/2` read it as MediaWiki does: underscores in a name are spaces and its
+first letter is upper-cased, the last of two values for a parameter is used,
+and a named value has no spaces or line breaks at its ends.
+
+```elixir
+[template] = WikitextEx.parse!("{{ infobox_mountain | elevation = 3798 |range=[[Hohe Tauern]]}}")
+
+WikitextEx.AST.template_name(template)
+#=> "Infobox mountain"
+
+WikitextEx.AST.param(template, "elevation")
+#=> ["3798"]
+
+template |> WikitextEx.AST.param("range") |> WikitextEx.AST.text()
+#=> "Hohe Tauern"
+```
+
 ### Changing a page
 
 Rewrite the nodes you care about and write the tree back. Everything else comes

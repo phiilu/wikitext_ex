@@ -77,6 +77,153 @@ defmodule WikitextEx.ASTTest do
     end
   end
 
+  describe "template_name/2" do
+    test "is the name with underscores as spaces and its first letter upper-cased" do
+      [template] = WikitextEx.parse!("{{ infobox_mountain |name=Großglockner}}")
+
+      assert AST.template_name(template) == "Infobox mountain"
+    end
+
+    test "has one space for a run of spaces and underscores, and none at its ends" do
+      [template] = WikitextEx.parse!("{{_infobox _\u00A0_mountain_}}")
+
+      assert AST.template_name(template) == "Infobox mountain"
+    end
+
+    test "is the same for a name written with the Template namespace" do
+      names =
+        "{{Template:infobox mountain}}{{ template : Infobox_mountain }}"
+        |> WikitextEx.parse!()
+        |> Enum.map(&AST.template_name/1)
+
+      assert names == ["Infobox mountain", "Infobox mountain"]
+    end
+
+    test "leaves a comment in the name out" do
+      [template] =
+        WikitextEx.parse!("{{infobox mountain\n<!-- see the documentation -->\n|name=x}}")
+
+      assert AST.template_name(template) == "Infobox mountain"
+    end
+
+    test "upper-cases a first letter outside ASCII" do
+      [template] = WikitextEx.parse!("{{österreich}}")
+
+      assert AST.template_name(template) == "Österreich"
+    end
+
+    test "keeps a first letter whose upper case is several characters" do
+      [template] = WikitextEx.parse!("{{ßeta}}")
+
+      assert AST.template_name(template) == "ßeta"
+    end
+
+    test "keeps the first letter for a wiki without capital links" do
+      [template] = WikitextEx.parse!("{{infobox_mountain}}")
+
+      assert AST.template_name(template, capital_links: false) == "infobox mountain"
+    end
+
+    test "is as written for a name that is no template's title" do
+      names =
+        "{{#if: a_b | c}}{{subst:convert_to}}{{safesubst:convert_to}}{{:main_page}}{{ {{{1}}}_box }}"
+        |> WikitextEx.parse!()
+        |> Enum.map(&AST.template_name/1)
+
+      assert names == [
+               "#if: a_b",
+               "subst:convert_to",
+               "safesubst:convert_to",
+               ":main_page",
+               "{{{1}}}_box"
+             ]
+    end
+  end
+
+  describe "params/1" do
+    test "are a template's parameters by name, an unnamed one by its position" do
+      [template] = WikitextEx.parse!("{{convert|3798|m|abbr=on}}")
+
+      assert AST.params(template) == %{"1" => ["3798"], "2" => ["m"], "abbr" => ["on"]}
+    end
+
+    test "have a named value without the whitespace at its ends, and an unnamed one with it" do
+      [template] = WikitextEx.parse!("{{convert| 3798 |2= m |abbr = on\n}}")
+
+      assert AST.params(template) == %{"1" => [" 3798 "], "2" => ["m"], "abbr" => ["on"]}
+    end
+
+    test "keep a no-break space at the ends of a named parameter's name and value" do
+      [template] = WikitextEx.parse!("{{convert|\u00A0abbr\u00A0= \u00A0on\u00A0\t}}")
+
+      assert AST.params(template) == %{"\u00A0abbr\u00A0" => ["\u00A0on\u00A0"]}
+    end
+
+    test "have the last of two values for one parameter, however each is written" do
+      [template] = WikitextEx.parse!("{{convert|2=ft|3798|m|abbr=on|abbr=off}}")
+
+      assert AST.params(template) == %{"1" => ["3798"], "2" => ["m"], "abbr" => ["off"]}
+    end
+
+    test "have a value as nodes, a link or a template in it whole" do
+      [template] =
+        WikitextEx.parse!("{{Infobox mountain|range = [[Hohe Tauern]] in {{lang|de|Tirol}} }}")
+
+      assert %{
+               "range" => [
+                 {:link, %{target: "Hohe Tauern"}, []},
+                 " in ",
+                 {:template, %{name: "lang"}, _params}
+               ]
+             } = AST.params(template)
+    end
+
+    test "see past a comment to the whitespace at a named value's ends" do
+      [template] =
+        WikitextEx.parse!("{{Infobox mountain|photo = <!-- file --> A.jpg <!-- no prefix -->\n}}")
+
+      assert AST.params(template) == %{
+               "photo" => [
+                 {:comment, %{content: " file "}, []},
+                 "A.jpg",
+                 {:comment, %{content: " no prefix "}, []}
+               ]
+             }
+    end
+
+    test "have no nodes for a named value that is empty or whitespace" do
+      [template] = WikitextEx.parse!("{{Infobox mountain|photo=|caption= \n}}")
+
+      assert AST.params(template) == %{"photo" => [], "caption" => []}
+    end
+  end
+
+  describe "param/2" do
+    test "is one parameter's value, as params/1 has it" do
+      [template] = WikitextEx.parse!("{{convert|3798|m|abbr = on |abbr= off }}")
+
+      assert AST.param(template, "abbr") == ["off"]
+    end
+
+    test "is an unnamed parameter's value by its position" do
+      [template] = WikitextEx.parse!("{{convert|3798| m }}")
+
+      assert AST.param(template, "2") == [" m "]
+    end
+
+    test "is nil for a parameter the template does not have" do
+      [template] = WikitextEx.parse!("{{convert|3798|m}}")
+
+      assert AST.param(template, "3") == nil
+    end
+
+    test "is no nodes for a parameter the template has without a value" do
+      [template] = WikitextEx.parse!("{{convert|3798|m|abbr=}}")
+
+      assert AST.param(template, "abbr") == []
+    end
+  end
+
   describe "attributes/1" do
     test "are a tag's attributes by lowercase name, the last of a name winning" do
       [tag] = WikitextEx.parse!(~s(<span class="a" CLASS='b' hidden>x</span>))
