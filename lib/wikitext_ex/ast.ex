@@ -239,6 +239,8 @@ defmodule WikitextEx.AST do
       iex> WikitextEx.AST.param(template, "3")
       nil
 
+  Each call reads every parameter of the template, so several parameters of
+  one template are read faster from one `params/1`.
   """
   @spec param(t(), String.t()) :: [t()] | nil
   def param({:template, _meta, _params} = template, name) when is_binary(name) do
