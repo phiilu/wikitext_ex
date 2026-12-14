@@ -80,9 +80,9 @@ jobs:
           version-file: .tool-versions
           version-type: strict
       - name: Set up Python and uv
-        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5
+        uses: jdx/mise-action@ea69a564b0fc6275e517b0f8e00bb1c5cb3cbedd # v5
         with:
-          version: 2026.11.10
+          version: 2026.12.6
           install_args: python uv
       - name: Restore deps and build
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
@@ -238,9 +238,9 @@ jobs:
           # gitleaks scans every commit.
           fetch-depth: 0
       - name: Set up the hook tools
-        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5
+        uses: jdx/mise-action@ea69a564b0fc6275e517b0f8e00bb1c5cb3cbedd # v5
         with:
-          version: 2026.11.10
+          version: 2026.12.6
           install_args: lefthook gitleaks actionlint
       - run: lefthook validate
       - run: actionlint
