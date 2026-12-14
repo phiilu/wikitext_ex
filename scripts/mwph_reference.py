@@ -1,7 +1,7 @@
 # /// script
 # requires-python = ">=3.10"
 # dependencies = [
-#   "mwparserfromhell==0.7.2",
+#   "mwparserfromhell==0.7.3",
 # ]
 # ///
 """
