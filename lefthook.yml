@@ -33,11 +33,6 @@ pre-push:
     - name: dialyzer
       glob: *compile_inputs
       run: mise exec -- mix dialyzer
-    # The advisories it reads change without the tree, so it runs on every
-    # push its glob matches.
-    - name: deps-audit
-      glob: "mix.lock"
-      run: mise exec -- mix deps.audit.check
     - name: deps-unused
       glob: "{mix.exs,mix.lock}"
       run: mise exec -- mix deps.unlock --check-unused

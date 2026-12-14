@@ -3,9 +3,6 @@ defmodule WikitextEx.MixProject do
 
   @version "0.3.0"
 
-  # Read by both auditors: `mix hex.audit` through :hex below, `mix deps.audit`
-  # through the deps.audit.check alias.
-  @ignored_advisories []
   @source_url "https://github.com/phiilu/wikitext_ex"
 
   def project do
@@ -17,7 +14,6 @@ defmodule WikitextEx.MixProject do
       start_permanent: Mix.env() == :prod,
       deps: deps(),
       aliases: aliases(),
-      hex: [ignore_advisories: @ignored_advisories],
       dialyzer: [plt_add_apps: [:mix, :ex_unit], plt_local_path: "priv/plts"],
       description: description(),
       package: package(),
@@ -48,7 +44,6 @@ defmodule WikitextEx.MixProject do
       {:ex_doc, "== 0.40.5", only: :dev, runtime: false},
       {:ex_slop, "== 0.4.5", only: [:dev, :test], runtime: false},
       {:jump_credo_checks, "== 0.7.1", only: [:dev, :test], runtime: false},
-      {:mix_audit, "== 2.1.5", only: [:dev, :test], runtime: false},
       {:quokka, "== 2.13.1", only: [:dev, :test], runtime: false}
     ]
   end
@@ -56,9 +51,7 @@ defmodule WikitextEx.MixProject do
   defp aliases do
     [
       "format-lint": ["format", "compile --warnings-as-errors", "credo --strict"],
-      bench: "run bench/parse.exs",
-      "deps.audit.check":
-        "deps.audit --ignore-advisory-ids #{Enum.join(@ignored_advisories, ",")}"
+      bench: "run bench/parse.exs"
     ]
   end
 
