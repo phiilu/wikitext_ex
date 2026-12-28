@@ -40,7 +40,7 @@ defmodule WikitextEx.MixProject do
       {:credo, "== 1.7.19", only: [:dev, :test], runtime: false},
       {:credo_unnecessary_reduce, "== 0.4.0", only: [:dev, :test], runtime: false},
       {:dialyxir, "== 1.4.9", only: [:dev], runtime: false},
-      {:ex_dna, "== 1.5.4", only: [:dev, :test], runtime: false},
+      {:ex_dna, "== 1.6.0", only: [:dev, :test], runtime: false},
       {:ex_doc, "== 0.40.5", only: :dev, runtime: false},
       {:ex_slop, "== 0.4.5", only: [:dev, :test], runtime: false},
       {:jump_credo_checks, "== 0.7.1", only: [:dev, :test], runtime: false},
